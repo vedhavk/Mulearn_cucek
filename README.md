@@ -84,3 +84,40 @@ See the official guides for [Google sign-in](https://supabase.com/docs/guides/au
 - The college address is used as a text query in Google Maps until a verified map link is supplied. Sample dates are generated relative to the current day and do not describe scheduled chapter activities.
 - Storage access follows the public bucket model. Replaced and deleted records can leave unused objects for manual cleanup. The admin UI rolls back new image uploads after a confirmed database rejection where possible.
 - Next.js Image optimizes media from the configured project. The 2.5 s LCP target depends on deployment, representative imagery and network conditions.
+
+## Gamification
+
+The Kuttanad experience is enabled by default. Set `NEXT_PUBLIC_ENABLE_GAMES=false` and restart the dev server or rebuild the deployment to restore the standard site. This removes the decorative scenes, Play links, Passport and motion toggle, and redirects `/play` and `/play/quiz` home. The Join links always open the official μLearn platform.
+
+### Vallam Points (VP)
+
+Just for fun, not real μLearn Karma. Earn that at app.mulearn.org.
+
+| Activity | VP |
+| --- | ---: |
+| First visit to Home, About, Events, Team, Contact or Play | 10 per page |
+| First view of a valid event detail | 5 per distinct event |
+| First race finish of the day | 20 |
+| Finish in the top two on that first race | 10 extra |
+| First completed quiz of the day | 5 per correct answer |
+| Collect all six page stamps | 50 once |
+
+The levels are Seedling (0), Paddy Sprout (30), Farmer (80), Rower (150) and Captain (250). First Row unlocks on the first race finish, Perfect Rhythm on eight consecutive on-beat strokes, Quiz Whiz on a perfect five-question round, and Backwater Explorer on all six stamps.
+
+### Editing
+
+- Edit `content/kuttanad.ts` for theme copy and draft Kuttanad facts. The factual entries are marked `TODO: verify`. Use the official [Kuttanad farming reference](https://www.keralatourism.org/faq/does-kerala-have-places-below-the-sea-level) and [Punnamada race venue reference](https://www.keralatourism.org/champions-boat-league/venues/punnamada) during chapter review.
+- Edit `content/quiz.ts` for prompts, options, zero-based correct answer indexes and explanations. Give each question a stable unique ID. Each round samples five questions without repeats, including at least one from each topic when all three topics are present.
+- Edit `content/crew-labels.ts` to rename role groups on the public team page. An unmapped group displays its existing label and the database retains the original role group.
+- Edit `content/journey.ts` for stamps, badge rules text, level names, thresholds, points and game copy. The Course checkpoints use the existing four steps in `content/about.ts`.
+
+### Assumptions
+
+- Daily rewards use midnight in Asia/Kolkata. The first completed race and first completed quiz each day fix their own VP award. Retries can improve local best times and unlock badges. The quiz route also counts toward the Play stamp.
+- The race targets roughly 30 seconds with active rowing. Standard and relaxed modes save separate best times. Press Escape or leave the tab to pause. Sound starts off and can be enabled to hear a beat cue.
+- The illustrations are original SVG representations, so landmarks and campus photography can be supplied as optional visual references. The Race Calendar uses the existing chapter event feed and labels events as heats or finished races.
+- Progress and game preferences use the versioned `cucek-journey-v1` key on this device. If browser storage is unavailable, the site uses in-memory progress for the current tab. Reset clears the saved game and motion preferences. The device-wide reduced-motion preference is always honoured.
+- A shared leaderboard is deliberately excluded. Adding one would require a backend and privacy consent.
+
+Run `npm test` for the Vitest progression, scoring and content checks.
+# Mulearn_cucek
