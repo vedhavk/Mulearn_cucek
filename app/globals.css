@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { color-scheme: light; }
+  body { @apply bg-paper font-sans text-ink antialiased; }
+  :focus-visible { @apply outline outline-2 outline-offset-4 outline-brand; }
+  input, textarea, select { @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-ink; }
+  main { @apply min-w-0; }
+  a, h1, h2, h3, p { overflow-wrap: anywhere; }
+}
