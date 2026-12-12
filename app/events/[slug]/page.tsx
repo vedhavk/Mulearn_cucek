@@ -1,3 +1,4 @@
+import { gamesEnabled } from "@/lib/journey/flag";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import { Container, SectionHeading } from "@/components/shared/layout";
@@ -38,6 +39,7 @@ export default async function EventDetailPage({ params }: Props) {
     image: cover ? new URL(cover, siteUrl).href : undefined,
   };
   return <Container className="space-y-10 py-section">
+    {gamesEnabled && <span hidden data-journey-event={event.slug} />}
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
     <div><SectionHeading title={event.title} level={1} />
       <p className="font-semibold text-brand"><time dateTime={event.starts_at}>{eventDate(event.starts_at)}</time> – <time dateTime={event.ends_at}>{eventDate(event.ends_at)}</time></p>

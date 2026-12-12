@@ -1,3 +1,5 @@
+import { gamesEnabled } from "@/lib/journey/flag";
+import { journey } from "./journey";
 export const site = {
   name: "MuLearn CUCEK",
   tagline: "Learn together. Build together.",
@@ -11,6 +13,7 @@ export const site = {
     { href: "/", label: "Home" }, { href: "/about", label: "About" },
     { href: "/events", label: "Events" }, { href: "/team", label: "Team" },
     { href: "/contact", label: "Contact" },
+    ...(gamesEnabled ? [{ href: "/play", label: journey.play }] : []),
   ],
 };
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_URL ? "https://" + process.env.VERCEL_URL : "http://localhost:3000");

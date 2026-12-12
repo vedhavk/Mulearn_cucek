@@ -1,3 +1,5 @@
+import { gamesEnabled } from "@/lib/journey/flag";
+import { Course } from "@/components/journey/course";
 import { Container, JoinCta, SectionHeading } from "@/components/shared/layout";
 import { milestones, steps, story } from "@/content/about";
 import { pageMetadata } from "@/lib/seo";
@@ -8,8 +10,8 @@ export default function AboutPage() {
     <section><SectionHeading title="Chapter milestones" /><ol className="space-y-4 border-l-2 border-brand pl-5">
       {milestones.map(({ date, title }) => <li key={title}><p className="text-sm font-semibold text-brand">{date}</p><p className="font-bold">{title}</p></li>)}
     </ol></section>
-    <section><SectionHeading title="How it works" /><ol className="grid list-decimal gap-5 pl-6 sm:grid-cols-2 lg:grid-cols-4">
+    {gamesEnabled ? <Course /> : <section><SectionHeading title="How it works" /><ol className="grid list-decimal gap-5 pl-6 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map(({ title, text }) => <li key={title} className="rounded-panel border border-line bg-white p-5 marker:font-bold marker:text-brand"><h3 className="font-bold">{title}</h3><p className="mt-2 text-muted">{text}</p></li>)}
-    </ol></section><JoinCta />
+    </ol></section>}<JoinCta />
   </Container>;
 }
