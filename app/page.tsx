@@ -1,73 +1,78 @@
-import { gamesEnabled } from "@/lib/journey/flag";
-import { kuttanad } from "@/content/kuttanad";
-import { Backwaters } from "@/components/journey/backwaters";
-import { SnakeBoat } from "@/components/journey/boats";
-import { PlayTeaser } from "@/components/journey/teaser";
-import { NextHeat } from "@/components/journey/next-heat";
-import { CalendarDays, CircleDollarSign, Compass, UsersRound } from "lucide-react";
-import { Container, EmptyState, JoinButton, JoinCta, Logo, MoreLink, SectionHeading } from "@/components/shared/layout";
-import { EventGrid, TeamCard } from "@/components/shared/cards";
-import { Card } from "@/components/ui/card";
-import { FaqAccordion } from "@/components/ui/accordion";
-import { story } from "@/content/about";
-import { faq } from "@/content/faq";
-import { impact } from "@/content/impact";
-import { interestGroups } from "@/content/interest-groups";
-import { site } from "@/content/site";
-import { getPastEvents, getTeamMembers, getUpcomingEvents } from "@/lib/data";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { DuckIcon } from "@/components/journey/duck-icon";
+import { getWelcomeEvents } from "@/lib/data";
+import { mediaUrl } from "@/lib/supabase/config";
 import { pageMetadata } from "@/lib/seo";
+import "./welcome.css";
 
-export const revalidate = 60;
-export function generateMetadata() { return pageMetadata(site.name, site.description, "/"); }
-const offers = [
-  { title: "Interest Groups", text: "Explore a topic alongside students who share your interests.", icon: Compass },
-  { title: "Learning Circles", text: "Practise together and share what you learn.", icon: UsersRound },
-  { title: "Karma Points", text: "Earn recognition for eligible tasks on the MuLearn platform.", icon: CircleDollarSign },
-  { title: "Events", text: "Meet peers at chapter sessions, workshops and meetups.", icon: CalendarDays },
-];
-export default async function HomePage() {
-  const [upcoming, past, team] = await Promise.all([getUpcomingEvents(gamesEnabled ? undefined : 3), getPastEvents(1), getTeamMembers()]);
-  return <>
-    <section className={gamesEnabled ? "bg-[#f5eed9]" : "bg-lavender"}>
-      <Container className="grid items-center gap-8 py-section md:grid-cols-[1.35fr_1fr]">
-        <div><Logo large /><h1 className="mt-6 text-display font-black">{site.name}</h1>
-          <p className="mt-4 text-2xl font-bold">{site.tagline}</p>{gamesEnabled && <p className="mt-2 font-semibold text-kuttanad-backwater">{kuttanad.hero}</p>}<p className="mb-7 mt-3 max-w-md text-muted">{site.description}</p><JoinButton />
-        </div>
-        {gamesEnabled ? <Backwaters /> : <div aria-hidden="true" className="relative hidden aspect-square overflow-hidden rounded-panel bg-brand md:block">
-          <div className="absolute -right-10 top-8 size-60 rounded-full border-[28px] border-lavender/40" />
-          <div className="absolute -bottom-12 -left-10 size-72 rounded-full bg-lime" />
-          <div className="absolute inset-0 grid place-items-center text-[clamp(6rem,16vw,13rem)] font-black leading-none text-white">μ</div>
-        </div>}
-      </Container>
+const artwork = "/welcome/kuttanad-learning.webp";
+const formatDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "Asia/Kolkata" });
+
+export const revalidate = 300;
+export function generateMetadata() {
+  return pageMetadata("Welcome to μLearn CUCEK", "Rooted in Kuttanad. Growing together.", "/", artwork);
+}
+
+function Paddy() {
+  return <svg viewBox="0 0 100 55" className="welcome-paddy" aria-hidden="true">
+    <path d="M51 42Q47 22 22 9m28 33q1-25 15-39m-14 39q9-16 32-23M31 22l-14-2m25 12-19-1m30-4 16-11m-12 6L56 9m16 16 17 2" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    <path d="M19 44q30 12 62 0M29 50q20 7 43 0" fill="none" stroke="#a590be" strokeWidth="2" strokeLinecap="round" />
+  </svg>;
+}
+
+export default async function WelcomePage() {
+  const events = await getWelcomeEvents().catch(() => []);
+  return <article className="welcome-page">
+    <section className="welcome-hero" aria-labelledby="welcome-tagline">
+      <div className="welcome-art">
+        <Image src={artwork} alt="The original μLearn CUCEK lettering framed by Kuttanad paddy farmers, coconut palms, students and a duck in the backwaters."
+          fill sizes="100vw" priority unoptimized />
+      </div>
+      <div className="welcome-hero-bottom">
+        <h1 id="welcome-tagline">Rooted in Kuttanad. Growing together.</h1>
+        <a className="welcome-scroll" href="#our-journey">Our Journey <ArrowDown size={17} aria-hidden="true" /></a>
+      </div>
     </section>
-    <Container className="space-y-section py-section">
-      <section><SectionHeading title="About MuLearn" description={story[0]} /><MoreLink href="/about">About the chapter</MoreLink></section>
-      <section><SectionHeading title="What we offer" /><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {offers.map(({ title, text, icon: Icon }) => <Card key={title} className="p-5">
-          <Icon aria-hidden="true" className="mb-4 text-brand" /><h3 className="mb-2 text-lg font-bold">{title}</h3><p className="text-muted">{text}</p>
-        </Card>)}
-      </div></section>
-      <section className="rounded-panel bg-lime p-6 sm:p-9"><SectionHeading title="Chapter impact" />
-        <dl className="grid gap-5 sm:grid-cols-3">{impact.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd className="mt-1 text-lg font-extrabold">{value}</dd></div>)}</dl>
-      </section>
-      <section><SectionHeading title={gamesEnabled ? kuttanad.crews : "Interest Groups"} /><ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {interestGroups.map(({ name, description, status }) => <li key={name} tabIndex={gamesEnabled ? 0 : undefined} className="crew-card rounded-panel border border-line bg-white p-5">
-          {gamesEnabled && <SnakeBoat className="color-boat mb-2 w-20" />}
-          <h3 className="font-bold">{name}</h3><p className="mt-1 text-muted">{description}</p><p className="mt-2 text-sm font-semibold text-brand">{status}</p>
-        </li>)}
-      </ul></section>
-      <section><SectionHeading title={gamesEnabled ? kuttanad.calendar : "Chapter events"} />
-        {gamesEnabled && <NextHeat events={upcoming} />}
-        {upcoming.length ? <><h3 className="mb-3 font-bold">{gamesEnabled ? kuttanad.heats : "Upcoming"}</h3><EventGrid events={upcoming.slice(0, 3)} /></> : <EmptyState title="No upcoming events yet" />}
-        {past.length > 0 && <div className="mt-6"><h3 className="mb-3 font-bold">{gamesEnabled ? kuttanad.latest : "Latest past event"}</h3><EventGrid events={past} /></div>}
-        <div className="mt-5"><MoreLink href="/events">All events</MoreLink></div>
-      </section>
-      {team.length > 0 && <section><SectionHeading title={gamesEnabled ? kuttanad.team : "Core team"} /><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {team.slice(0, 4).map((member) => <TeamCard key={member.id} member={member} />)}
-      </div><div className="mt-5"><MoreLink href="/team">Meet the team</MoreLink></div></section>}
-      {gamesEnabled && <PlayTeaser />}
-      <section><SectionHeading title="Frequently asked questions" /><FaqAccordion items={faq} /></section>
-      <JoinCta />
-    </Container>
-  </>;
+
+    <section className="welcome-journey" id="our-journey" aria-labelledby="welcome-journey-heading">
+      <header className="welcome-section-heading">
+        <Paddy />
+        <h2 id="welcome-journey-heading">Our Journey</h2>
+      </header>
+      {events.length ? <ol className="welcome-timeline">
+        {events.map((event) => {
+          const galleryPhoto = event.event_photos.find(({ path }) => path && !path.startsWith("/sample/"));
+          const cover = event.cover_path && !event.cover_path.startsWith("/sample/") ? event.cover_path : null;
+          const photo = mediaUrl(galleryPhoto?.path ?? cover);
+          return <li key={event.id} className={photo ? "welcome-stop" : "welcome-stop welcome-stop-text"}>
+            {photo && <div className="welcome-photo"><Image src={photo} alt={galleryPhoto?.alt_text || `Event photograph from ${event.title}`}
+              fill sizes="(min-width: 768px) 44vw, 90vw" className="object-cover" /></div>}
+            <div className="welcome-event">
+              <time dateTime={event.starts_at}>{formatDate.format(new Date(event.starts_at))}</time>
+              <h3>{event.title}</h3>
+              {event.description.length > 180 ? <>
+                <p className="welcome-summary">{event.description.slice(0, 180).replace(/\s+\S*$/, "")}…</p>
+                <details className="welcome-details">
+                  <summary>Activity description</summary>
+                  <p className="whitespace-pre-line">{event.description}</p>
+                </details>
+              </> : <p className="whitespace-pre-line">{event.description}</p>}
+              <Link href={`/events/${encodeURIComponent(event.slug)}`}>View activity <ArrowUpRight size={15} aria-hidden="true" /></Link>
+            </div>
+          </li>;
+        })}
+      </ol> : <div className="welcome-empty">
+        <DuckIcon className="mx-auto w-32" />
+        <p>The past activity archive is currently unavailable.</p>
+      </div>}
+    </section>
+
+    <section className="welcome-enter" aria-labelledby="welcome-enter-heading">
+      <DuckIcon className="mx-auto mb-4 w-32" />
+      <h2 id="welcome-enter-heading">Our journey continues. Be a part of it.</h2>
+      <Link href="/home" className="welcome-button">Explore μLearn CUCEK <ArrowUpRight size={18} aria-hidden="true" /></Link>
+    </section>
+  </article>;
 }

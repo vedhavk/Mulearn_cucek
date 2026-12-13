@@ -3,8 +3,9 @@ export default {
   darkMode: "class",
   content: ["./app/**/*.{tsx,ts}", "./components/**/*.{tsx,ts}"],
   theme: { extend: {
-    colors: { ink:"#161832", muted:"#50516a", brand:"#5031b8", "brand-dark":"#3c228f", lavender:"#f0ecff", lime:"#ddfa87", paper:"#fbfaf7", line:"#dedbea", danger:"#a51d2d",
-      kuttanad: { backwater: "#27665f", paddy: "#46663e", brown: "#68402d", sunset: "#efbe65", boat: "#a8392e" } },
+    colors: { ink:"#172D60", muted:"#4B586F", brand:"#2D4AAE", "brand-dark":"#172D60", lavender:"#E9EEFE", lime:"#E6EBD8", paper:"#F8F6EF", line:"#D7D5C7", danger:"#A51D2D",
+      "mu-blue": "#456FF6", "mu-yellow": "#F9D82F",
+      kuttanad: { backwater: "#103C24", paddy: "#34783E", forest: "#103C24", brown: "#73482C", sunset: "#ED831E", boat: "#C65B2D" } },
     fontFamily: { sans:["Inter","system-ui","sans-serif"] },
     fontSize: { display:["clamp(2.5rem, 7vw, 5rem)",{lineHeight:"1",letterSpacing:"-0.065em"}], heading:["clamp(1.85rem, 4vw, 3.25rem)",{lineHeight:"1.05",letterSpacing:"-0.045em"}] },
     borderRadius: { panel:"1.25rem", pill:"999px" },

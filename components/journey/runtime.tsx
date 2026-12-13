@@ -54,7 +54,10 @@ export default function JourneyRuntime() {
       ring?.animate([{ transform: "scale(.07)", opacity: .3 }, { transform: "scale(1)", opacity: 0 }], { duration: 540 });
     }
     previous.current = pathname;
-    const stamp = stamps.find(({ path }) => pathname === path || (path === "/play" && pathname === "/play/quiz"));
+    // Keep the original Passport key so saved Home stamps still count.
+    const stamp = stamps.find(({ path }) =>
+      path === "/" ? pathname === "/home" : pathname === path || (path === "/play" && pathname === "/play/quiz")
+    );
     if (stamp) dispatch({ type: "visit", path: stamp.path });
     const event = pathname.match(/^\/events\/([^/]+)$/)?.[1];
     const creditEvent = () => {
@@ -125,7 +128,10 @@ export default function JourneyRuntime() {
         if (y > .67 && performance.now() - lastRipple > 230) {
           lastRipple = performance.now();
           const position = scene.querySelector("[data-ripple-position]");
-          position?.setAttribute("transform", `translate(${x * 600} ${y * 500})`);
+          const matrix = scene.querySelector("svg")?.getScreenCTM();
+          if (!matrix) return;
+          const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+          position?.setAttribute("transform", `translate(${point.x} ${point.y})`);
           ripple?.cancel();
           ripple = scene.querySelector("[data-ripple-shape]")?.animate([{ transform: "scale(.35)", opacity: .85 }, { transform: "scale(1.7)", opacity: 0 }], 620);
         }
@@ -145,7 +151,7 @@ export default function JourneyRuntime() {
       if (!scene) return;
       bob?.cancel();
       bob = scene.querySelector("[data-houseboat-art]")?.animate([{ transform: "translateY(0) rotate(0)" }, { transform: "translateY(-6px) rotate(-3deg)" }, { transform: "translateY(0) rotate(0)" }], 650);
-      scene.querySelector("[data-ripple-position]")?.setAttribute("transform", "translate(386 394)");
+      scene.querySelector("[data-ripple-position]")?.setAttribute("transform", "translate(938 363)");
       ripple?.cancel();
       ripple = scene.querySelector("[data-ripple-shape]")?.animate([{ transform: "scale(.5)", opacity: .9 }, { transform: "scale(2.5)", opacity: 0 }], 650);
     };
@@ -166,8 +172,8 @@ export default function JourneyRuntime() {
   return <>
     <div data-page-ripple aria-hidden="true" className="journey-page-ripple" />
     <button ref={passport} type="button" onClick={() => setOpened(true)} aria-label={journey.open}
-      className="fixed bottom-4 right-4 z-30 grid size-14 place-items-center rounded-pill border-2 border-white bg-brand text-white shadow-lg sm:bottom-6 sm:right-6">
-      <SnakeBoat className="w-10" />
+      className="passport-launch fixed z-30 grid size-12 place-items-center rounded-pill border-2 border-white bg-brand text-white shadow-lg">
+      <SnakeBoat className="w-8" />
     </button>
     {opened && <Passport onClose={() => { setOpened(false); passport.current?.focus(); }} />}
     <div role="status" aria-live="polite" className="sr-only">{state.points} {journey.points}. {journey.notice}</div>

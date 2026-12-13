@@ -10,7 +10,7 @@ export const site = {
   email: "", // TODO: add chapter email
   socials: {}, // TODO: add verified chapter social links
   nav: [
-    { href: "/", label: "Home" }, { href: "/about", label: "About" },
+    { href: "/home", label: "Home" }, { href: "/about", label: "About" },
     { href: "/events", label: "Events" }, { href: "/team", label: "Team" },
     { href: "/contact", label: "Contact" },
     ...(gamesEnabled ? [{ href: "/play", label: journey.play }] : []),

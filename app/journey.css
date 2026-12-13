@@ -9,7 +9,7 @@
 [data-ripple-shape] { opacity: 0; }
 .snake-glide { animation: snake-glide 18s ease-in-out infinite; }
 .boat-oar { transform-box: fill-box; transform-origin: top right; }
-.crew-card:is(:hover, :focus-visible, :focus-within) .boat-oar { animation: boat-oar .66s ease-in-out infinite alternate; }
+.crew-card:is(:hover, :focus-visible, :focus-within) .crew-duck { animation: duck-swim 1.4s ease-in-out infinite; }
 .lost-boat { animation: lost-drift 12s ease-in-out infinite alternate; }
 .loading-boat .boat-oar { animation: boat-oar .48s ease-in-out infinite alternate; }
 .loading-boat { animation: loading-bob 1.2s ease-in-out infinite alternate; }
@@ -67,6 +67,7 @@
   75% { transform: translateX(-160px); opacity: 0; }
   100% { transform: translateX(0); opacity: 1; }
 }
+@keyframes duck-swim { 50% { transform: translate(3px, -2px); } }
 @keyframes boat-oar { to { transform: rotate(23deg); } }
 @keyframes lost-drift { to { transform: translateX(clamp(2rem, 25vw, 11rem)) translateY(4px); } }
 @keyframes loading-bob { to { transform: translateY(-3px) rotate(-2deg); } }
@@ -76,13 +77,13 @@
   to { opacity: 0; transform: translateY(62vh) rotate(490deg); }
 }
 @keyframes fleet-sail { to { transform: translateX(calc(100vw + 10rem)); } }
-html[data-journey-hidden="true"] :is(.palm-sway, .houseboat-drift, .snake-glide, .boat-oar, .lost-boat, .loading-boat, .passport-panel, .confetti-piece, .fleet-boat) { animation-play-state: paused; }
-html[data-journey-reduced="true"] :is(.palm-sway, .houseboat-drift, .snake-glide, .boat-oar, .lost-boat, .loading-boat, .passport-panel, .confetti-piece, .fleet-boat) { animation: none !important; }
+html[data-journey-hidden="true"] :is(.palm-sway, .houseboat-drift, .snake-glide, .boat-oar, .crew-duck, .lost-boat, .loading-boat, .passport-panel, .confetti-piece, .fleet-boat) { animation-play-state: paused; }
+html[data-journey-reduced="true"] :is(.palm-sway, .houseboat-drift, .snake-glide, .boat-oar, .crew-duck, .lost-boat, .loading-boat, .passport-panel, .confetti-piece, .fleet-boat) { animation: none !important; }
 html[data-journey-reduced="true"] :is(.parallax-sky, .parallax-fields) { transform: none; }
 html[data-journey-reduced="true"] .paddy-progress span { transition: none; }
 html[data-journey-reduced="true"] :is(.journey-confetti, .journey-fleet, .houseboat-trigger, .journey-page-ripple) { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  :is(.palm-sway, .houseboat-drift, .snake-glide, .boat-oar, .lost-boat, .loading-boat, .passport-panel, .confetti-piece, .fleet-boat) { animation: none !important; }
+  :is(.palm-sway, .houseboat-drift, .snake-glide, .boat-oar, .crew-duck, .lost-boat, .loading-boat, .passport-panel, .confetti-piece, .fleet-boat) { animation: none !important; }
   :is(.parallax-sky, .parallax-fields) { transform: none; }
   .paddy-progress span { transition: none; }
   :is(.journey-confetti, .journey-fleet, .houseboat-trigger, .journey-page-ripple) { display: none; }

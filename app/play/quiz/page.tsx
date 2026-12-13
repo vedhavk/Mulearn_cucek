@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export function generateMetadata() { return pageMetadata(journey.quiz.title, journey.quizDescription, "/play/quiz"); }
 export default function QuizPage() {
-  if (!gamesEnabled) redirect("/");
+  if (!gamesEnabled) redirect("/home");
   return <Container className="space-y-7 py-section">
     <SectionHeading level={1} title={journey.quiz.title} description={journey.quizDescription} />
     <MoreLink href="/play">{journey.quiz.back}</MoreLink>

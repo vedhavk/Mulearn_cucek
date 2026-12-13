@@ -24,6 +24,19 @@ async function events(past: boolean, limit?: number): Promise<ChapterEvent[]> {
 }
 export const getUpcomingEvents = unstable_cache(async (limit?: number) => events(false, limit), ["upcoming"], { revalidate: 60 });
 export const getPastEvents = unstable_cache(async (limit?: number) => events(true, limit), ["past"], { revalidate: 60 });
+export const getWelcomeEvents = unstable_cache(async (): Promise<EventDetail[]> => {
+  if (useMock) return [];
+  const activities: EventDetail[] = [];
+  const pageSize = 250;
+  const before = new Date().toISOString();
+  for (let offset = 0; ; offset += pageSize) {
+    const page = unwrap<EventDetail[]>(await client().from("events").select("*,event_photos(*)")
+      .eq("is_published", true).lt("ends_at", before).order("starts_at").order("id")
+      .order("sort_order", { referencedTable: "event_photos" }).range(offset, offset + pageSize - 1));
+    activities.push(...page);
+    if (page.length < pageSize) return activities;
+  }
+}, ["welcome-activities"], { revalidate: 300 });
 export const getEventBySlug = unstable_cache(async (slug: string): Promise<EventDetail | null> => {
   if (useMock) return makeMockEvents().find((event) => event.slug === slug) ?? null;
   return unwrap<EventDetail | null>(await client().from("events").select("*,event_photos(*)")

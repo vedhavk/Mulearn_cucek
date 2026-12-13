@@ -16,15 +16,15 @@ export function Navbar() {
   const mobile = gamesEnabled ? "lg:hidden" : "md:hidden";
   useEffect(() => { setOpen(false); }, [path]);
   const links = site.nav.map(({ href, label }) => {
-    const active = href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
+    const active = path === href || path.startsWith(href + "/");
     return <Link key={href} onClick={() => setOpen(false)} href={href} aria-current={active ? "page" : undefined}
-      className={"rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-lavender " + (active ? "text-brand" : "text-muted")}>{label}</Link>;
+      className={"rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-lavender " + (active ? "bg-lavender text-brand" : "text-muted")}>{label}</Link>;
   });
-  return <header className="border-b border-line bg-white" onKeyDown={(event) => {
+  return <header className="chapter-nav border-b border-line" onKeyDown={(event) => {
     if (event.key === "Escape" && open) { setOpen(false); toggle.current?.focus(); }
   }}>
     <Container className="flex min-h-20 items-center justify-between gap-4">
-      <Link href="/" className="inline-flex items-center gap-3 font-extrabold"><Logo />{site.name}</Link>
+      <Link href="/home" aria-label={site.name} className="inline-flex min-h-11 items-center"><Logo /></Link>
       <nav aria-label="Main navigation" className={"hidden items-center gap-1 " + desktop}>{links}</nav>
       <div className={"hidden " + joinDesktop}><JoinButton /></div>
       <button ref={toggle} type="button" className={"grid size-11 place-items-center rounded-lg border border-line " + mobile}

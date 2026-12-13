@@ -65,7 +65,7 @@ See the official guides for [Google sign-in](https://supabase.com/docs/guides/au
 
 ## TODO placeholders
 
-- Replace the placeholder μ mark, Tailwind brand tokens, system font stack and default `public/og.png` with the chapter’s approved logo and brand kit.
+- Review the chapter styling and social preview with the team. The shared wordmark uses the original blue μLearn logo asset.
 - Confirm the Hero tagline and descriptions, publish the chapter email and social links, and confirm the college address and map destination in `content/site.ts`.
 - Supply verified member, hosted-event and active-group totals in `content/impact.ts`.
 - Confirm availability of Web Development, AI, DSA, Cybersecurity and UI/UX in `content/interest-groups.ts`.
@@ -87,7 +87,7 @@ See the official guides for [Google sign-in](https://supabase.com/docs/guides/au
 
 ## Gamification
 
-The Kuttanad experience is enabled by default. Set `NEXT_PUBLIC_ENABLE_GAMES=false` and restart the dev server or rebuild the deployment to restore the standard site. This removes the decorative scenes, Play links, Passport and motion toggle, and redirects `/play` and `/play/quiz` home. The Join links always open the official μLearn platform.
+The Kuttanad experience is enabled by default. Set `NEXT_PUBLIC_ENABLE_GAMES=false` and restart the dev server or rebuild the deployment to disable the games. This makes the backwater scene static, hides Play links, the Passport and the game motion toggle, and redirects `/play` and `/play/quiz` home. The Join links always open the official μLearn platform.
 
 ### Vallam Points (VP)
 
@@ -121,3 +121,9 @@ The levels are Seedling (0), Paddy Sprout (30), Farmer (80), Rower (150) and Cap
 
 Run `npm test` for the Vitest progression, scoring and content checks.
 # Mulearn_cucek
+
+## Visual identity
+
+The shared header and footer use the unmodified blue μLearn wordmark from the existing μLearn site assets. The chapter palette lives in `tailwind.config.ts`. The homepage artwork is an original SVG interpretation, with paddy rows, a houseboat and coconut palms. `app/identity.css` holds the chapter styling and mascot motion.
+
+Edit Buddy's route-specific messages and links in `content/buddy.ts`. The illustration is in `components/buddy/mascot.tsx`. Buddy answers with built-in guidance and links, and is available on public pages independently of the games switch. The helper keeps no conversation history and respects the device's reduced-motion setting.

@@ -1,5 +1,6 @@
 import { gamesEnabled } from "@/lib/journey/flag";
 import { JourneyRuntime } from "@/components/journey/entry";
+import { BuddyGuide } from "@/components/buddy/guide";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { Navbar } from "@/components/shared/nav";
@@ -7,6 +8,7 @@ import { Footer } from "@/components/shared/footer";
 import { siteUrl } from "@/content/site";
 import "./globals.css";
 import "./journey.css";
+import "./identity.css";
 
 export const metadata: Metadata = { metadataBase: new URL(siteUrl) };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -16,6 +18,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <main id="content" tabIndex={-1}>{children}</main>
     <Footer />
     <Analytics />
+    <BuddyGuide />
     {gamesEnabled && <JourneyRuntime />}
   </body></html>;
 }
