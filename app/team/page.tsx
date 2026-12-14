@@ -1,23 +1,30 @@
-import { gamesEnabled } from "@/lib/journey/flag";
-import { kuttanad } from "@/content/kuttanad";
-import { crewLabel } from "@/content/crew-labels";
-import { TeamCard } from "@/components/shared/cards";
-import { Container, EmptyState, SectionHeading } from "@/components/shared/layout";
-import { getTeamMembers } from "@/lib/data";
-import { roleGroups } from "@/lib/data/types";
+import { ExecomGrid, ExecomHeader } from "@/components/shared/execom";
+import { Container } from "@/components/shared/layout";
+import { getExecomMembers, type ExecomMember } from "@/lib/data/execom";
 import { pageMetadata } from "@/lib/seo";
+
 export const revalidate = 60;
-export function generateMetadata() { return pageMetadata("Team", "Meet the MuLearn CUCEK core team.", "/team"); }
+export function generateMetadata() {
+  return pageMetadata("Team", "Meet the MuLearn CUCEK executive committee.", "/team");
+}
+
 export default async function TeamPage() {
-  const members = await getTeamMembers();
-  const groups = [...roleGroups, ...Array.from(new Set(members.map((member) => member.role_group))).filter((group) => !roleGroups.includes(group)).sort()];
-  return <Container className="py-section"><SectionHeading level={1} title={gamesEnabled ? kuttanad.team : "Core team"} description="Meet the students who help run the chapter." />
-    {!members.length && <EmptyState title="Team profiles are coming soon" />}
-    <div className="space-y-10">{groups.map((group) => {
-      const entries = members.filter((member) => member.role_group === group);
-      return entries.length > 0 && <section key={group}><SectionHeading title={gamesEnabled ? crewLabel(group) : group} /><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {entries.map((member) => <TeamCard key={member.id} member={member} />)}
-      </div></section>;
-    })}</div>
+  const members = await getExecomMembers();
+  const groups = new Map<string, ExecomMember[]>();
+  for (const member of members) {
+    const group = groups.get(member.group) ?? [];
+    group.push(member);
+    groups.set(member.group, group);
+  }
+
+  return <Container className="max-w-none py-section">
+    <ExecomHeader level={1} title="Meet our team" />
+    {!members.length && <p className="text-muted">No public Execom profiles are available right now.</p>}
+    <div className="space-y-10">
+      {[...groups].map(([group, entries]) => <section key={group} aria-label={group}>
+        <h2 className="mb-4 text-xl font-extrabold text-ink">{group}</h2>
+        <ExecomGrid members={entries} />
+      </section>)}
+    </div>
   </Container>;
 }

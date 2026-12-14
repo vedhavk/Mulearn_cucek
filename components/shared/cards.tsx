@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, Github, Globe, Instagram, Linkedin, MapPin, X } from "lucide-react";
-import type { ChapterEvent, Socials, TeamMember } from "@/lib/data/types";
+import type { ChapterEvent, Socials } from "@/lib/data/types";
 import { eventDate } from "@/lib/data";
 import { mediaUrl } from "@/lib/supabase/config";
 import { webUrl } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
+import { RaceBanner } from "@/components/shared/race-banner";
 
 const icons = { instagram: Instagram, linkedin: Linkedin, github: Github, x: X, website: Globe };
 export function SocialLinks({ socials, owner }: { socials: Socials; owner: string }) {
@@ -25,24 +26,20 @@ export function Portrait({ name, path }: { name: string; path?: string | null })
     {url ? <Image src={url} fill sizes="80px" alt={name} className="object-cover" /> : <span aria-hidden="true">{initials}</span>}
   </div>;
 }
-export function TeamCard({ member }: { member: TeamMember }) {
-  return <Card className="flex flex-col items-start gap-3 p-5">
-    <Portrait name={member.name} path={member.photo_path} />
-    <div><h3 className="text-lg font-bold">{member.name}</h3><p className="text-sm text-muted">{member.role}</p></div>
-    <SocialLinks owner={member.name} socials={member.socials} />
-  </Card>;
-}
-export function EventCover({ event, priority = false }: { event: ChapterEvent; priority?: boolean }) {
-  const url = mediaUrl(event.cover_path);
+export function EventCover({ event, priority = false, raceBanner = false }: {
+  event: ChapterEvent; priority?: boolean; raceBanner?: boolean;
+}) {
+  const sampleBanner = raceBanner && event.slug.startsWith("sample-") && /^\/sample\/[0-2]\.png$/.test(event.cover_path ?? "");
+  const url = sampleBanner ? null : mediaUrl(event.cover_path);
   return <div className={"relative grid place-items-center overflow-hidden bg-lavender text-brand " + (priority ? "aspect-[16/7] min-h-44 rounded-panel" : "aspect-[16/9]")}>
     {url ? <Image src={url} alt="" fill sizes={priority ? "(max-width: 1152px) 95vw, 1088px" : "(max-width: 640px) 95vw, (max-width: 1024px) 48vw, 350px"} priority={priority} className="object-cover" /> :
-      <CalendarDays aria-hidden="true" className="size-12" />}
+      raceBanner ? <RaceBanner event={event} /> : <CalendarDays aria-hidden="true" className="size-12" />}
   </div>;
 }
-export function EventCard({ event }: { event: ChapterEvent }) {
+export function EventCard({ event, raceBanner = false }: { event: ChapterEvent; raceBanner?: boolean }) {
   return <Card className="overflow-hidden">
-    <Link href={"/events/" + event.slug} className="block focus-visible:outline-offset-[-4px] hover:text-brand">
-      <EventCover event={event} />
+    <Link href={"/events/" + event.slug} className={`block focus-visible:outline-offset-[-4px] hover:text-brand${raceBanner ? " race-banner-link" : ""}`}>
+      <EventCover event={event} raceBanner={raceBanner} />
       <div className="space-y-2 p-5">
         <time dateTime={event.starts_at} className="text-sm font-semibold text-brand">{eventDate(event.starts_at)}</time>
         <h3 className="text-xl font-extrabold">{event.title}</h3>
@@ -51,6 +48,6 @@ export function EventCard({ event }: { event: ChapterEvent }) {
     </Link>
   </Card>;
 }
-export function EventGrid({ events }: { events: ChapterEvent[] }) {
-  return <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{events.map((event) => <EventCard key={event.id} event={event} />)}</div>;
+export function EventGrid({ events, raceBanner = false }: { events: ChapterEvent[]; raceBanner?: boolean }) {
+  return <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{events.map((event) => <EventCard key={event.id} event={event} raceBanner={raceBanner} />)}</div>;
 }

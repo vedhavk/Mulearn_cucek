@@ -2,13 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { DuckIcon } from "@/components/journey/duck-icon";
-import { getWelcomeEvents } from "@/lib/data";
-import { mediaUrl } from "@/lib/supabase/config";
+import { ActivityConstellation } from "@/components/welcome/activity-constellation";
+import { getActivityStories } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 import "./welcome.css";
+import "./activity-constellation.css";
 
 const artwork = "/welcome/kuttanad-learning.webp";
-const formatDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "Asia/Kolkata" });
 
 export const revalidate = 300;
 export function generateMetadata() {
@@ -23,7 +23,7 @@ function Paddy() {
 }
 
 export default async function WelcomePage() {
-  const events = await getWelcomeEvents().catch(() => []);
+  const stories = await getActivityStories();
   return <article className="welcome-page">
     <section className="welcome-hero" aria-labelledby="welcome-tagline">
       <div className="welcome-art">
@@ -39,34 +39,9 @@ export default async function WelcomePage() {
     <section className="welcome-journey" id="our-journey" aria-labelledby="welcome-journey-heading">
       <header className="welcome-section-heading">
         <Paddy />
-        <h2 id="welcome-journey-heading">Our Journey</h2>
+        <h2 id="welcome-journey-heading">Every dot has a story.</h2>
       </header>
-      {events.length ? <ol className="welcome-timeline">
-        {events.map((event) => {
-          const galleryPhoto = event.event_photos.find(({ path }) => path && !path.startsWith("/sample/"));
-          const cover = event.cover_path && !event.cover_path.startsWith("/sample/") ? event.cover_path : null;
-          const photo = mediaUrl(galleryPhoto?.path ?? cover);
-          return <li key={event.id} className={photo ? "welcome-stop" : "welcome-stop welcome-stop-text"}>
-            {photo && <div className="welcome-photo"><Image src={photo} alt={galleryPhoto?.alt_text || `Event photograph from ${event.title}`}
-              fill sizes="(min-width: 768px) 44vw, 90vw" className="object-cover" /></div>}
-            <div className="welcome-event">
-              <time dateTime={event.starts_at}>{formatDate.format(new Date(event.starts_at))}</time>
-              <h3>{event.title}</h3>
-              {event.description.length > 180 ? <>
-                <p className="welcome-summary">{event.description.slice(0, 180).replace(/\s+\S*$/, "")}…</p>
-                <details className="welcome-details">
-                  <summary>Activity description</summary>
-                  <p className="whitespace-pre-line">{event.description}</p>
-                </details>
-              </> : <p className="whitespace-pre-line">{event.description}</p>}
-              <Link href={`/events/${encodeURIComponent(event.slug)}`}>View activity <ArrowUpRight size={15} aria-hidden="true" /></Link>
-            </div>
-          </li>;
-        })}
-      </ol> : <div className="welcome-empty">
-        <DuckIcon className="mx-auto w-32" />
-        <p>The past activity archive is currently unavailable.</p>
-      </div>}
+      <ActivityConstellation stories={stories} />
     </section>
 
     <section className="welcome-enter" aria-labelledby="welcome-enter-heading">

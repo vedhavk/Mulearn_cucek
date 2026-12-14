@@ -1,4 +1,4 @@
-import type { EventDetail, TeamMember } from "@/lib/data/types";
+import type { EventDetail } from "@/lib/data/types";
 
 const day = 86_400_000;
 const examples = [
@@ -34,13 +34,3 @@ export function makeMockEvents(): EventDetail[] {
     })) : [],
   }));
 }
-
-export const mockTeam: TeamMember[] = ["Campus Lead", "Enablers", "Enablers", "IG Leads", "IG Leads", "Design", "Media", "Other"].map((role_group, index) => ({
-  id: "sample-" + index,
-  name: "Sample Member " + (index + 1),
-  role: "Sample " + role_group,
-  role_group,
-  photo_path: null,
-  socials: {},
-  sort_order: index,
-}));

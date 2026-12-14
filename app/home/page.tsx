@@ -1,20 +1,23 @@
 import { gamesEnabled } from "@/lib/journey/flag";
 import { kuttanad } from "@/content/kuttanad";
 import { Backwaters } from "@/components/journey/backwaters";
-import { DuckIcon } from "@/components/journey/duck-icon";
+import { Suspense } from "react";
 import { PlayTeaser } from "@/components/journey/teaser";
 import { NextHeat } from "@/components/journey/next-heat";
 import { CalendarDays, CircleDollarSign, Compass, UsersRound } from "lucide-react";
 import { Container, EmptyState, JoinButton, JoinCta, MoreLink, SectionHeading } from "@/components/shared/layout";
-import { EventGrid, TeamCard } from "@/components/shared/cards";
+import { EventGrid } from "@/components/shared/cards";
+import { ExecomGrid, ExecomHeader } from "@/components/shared/execom";
 import { Card } from "@/components/ui/card";
 import { FaqAccordion } from "@/components/ui/accordion";
 import { story } from "@/content/about";
 import { faq } from "@/content/faq";
-import { impact } from "@/content/impact";
-import { interestGroups } from "@/content/interest-groups";
+import { ChapterImpact } from "@/components/shared/chapter-impact";
+import { getChapterImpact } from "@/lib/data/chapter-impact";
+import { CampusCrews, CrewsLoading } from "@/components/shared/campus-crews";
 import { site } from "@/content/site";
-import { getPastEvents, getTeamMembers, getUpcomingEvents } from "@/lib/data";
+import { getPastEvents, getUpcomingEvents } from "@/lib/data";
+import { getExecomMembers } from "@/lib/data/execom";
 import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
@@ -26,7 +29,7 @@ const offers = [
   { title: "Events", text: "Meet peers at chapter sessions, workshops and meetups.", icon: CalendarDays },
 ];
 export default async function HomePage() {
-  const [upcoming, past, team] = await Promise.all([getUpcomingEvents(gamesEnabled ? undefined : 3), getPastEvents(1), getTeamMembers()]);
+  const [upcoming, past, team, impact] = await Promise.all([getUpcomingEvents(gamesEnabled ? undefined : 3), getPastEvents(1), getExecomMembers(), getChapterImpact()]);
   return <>
     <section className="chapter-hero" aria-labelledby="chapter-title">
       <Container className="chapter-hero-content">
@@ -58,24 +61,22 @@ export default async function HomePage() {
           <span className="chapter-offer-icon mb-4 text-ink"><Icon aria-hidden="true" size={21} /></span><h3 className="mb-2 text-lg font-bold">{title}</h3><p className="text-muted">{text}</p>
         </Card>)}
       </div></section>
-      <section className="chapter-impact rounded-panel p-6 text-paper sm:p-9"><SectionHeading title="Chapter impact" />
-        <dl className="grid gap-5 sm:grid-cols-3">{impact.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd className="mt-1 text-lg font-extrabold text-mu-yellow">{value}</dd></div>)}</dl>
+      <ChapterImpact metrics={impact} />
+      <section id="crews">
+        <SectionHeading title={gamesEnabled ? kuttanad.crews : "Interest Groups"} />
+        <Suspense fallback={<CrewsLoading />}><CampusCrews /></Suspense>
       </section>
-      <section id="crews"><SectionHeading title={gamesEnabled ? kuttanad.crews : "Interest Groups"} /><ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {interestGroups.map(({ name, description, status }) => <li key={name} tabIndex={gamesEnabled ? 0 : undefined} className="crew-card rounded-panel border border-line bg-white p-5">
-          {gamesEnabled && <DuckIcon className="mb-2 w-20" />}
-          <h3 className="font-bold">{name}</h3><p className="mt-1 text-muted">{description}</p><p className="mt-2 text-sm font-semibold text-brand">{status}</p>
-        </li>)}
-      </ul></section>
       <section><SectionHeading title={gamesEnabled ? kuttanad.calendar : "Chapter events"} />
         {gamesEnabled && <NextHeat events={upcoming} />}
-        {upcoming.length ? <><h3 className="mb-3 font-bold">{gamesEnabled ? kuttanad.heats : "Upcoming"}</h3><EventGrid events={upcoming.slice(0, 3)} /></> : <EmptyState title="No upcoming events yet" />}
-        {past.length > 0 && <div className="mt-6"><h3 className="mb-3 font-bold">{gamesEnabled ? kuttanad.latest : "Latest past event"}</h3><EventGrid events={past} /></div>}
+        {upcoming.length ? <><h3 className="mb-3 font-bold">{gamesEnabled ? kuttanad.heats : "Upcoming"}</h3><EventGrid events={upcoming.slice(0, 3)} raceBanner /></> : <EmptyState title="No upcoming events yet" />}
+        {past.length > 0 && <div className="mt-6"><h3 className="mb-3 font-bold">{gamesEnabled ? kuttanad.latest : "Latest past event"}</h3><EventGrid events={past} raceBanner /></div>}
         <div className="mt-5"><MoreLink href="/events">All events</MoreLink></div>
       </section>
-      {team.length > 0 && <section><SectionHeading title={gamesEnabled ? kuttanad.team : "Core team"} /><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {team.slice(0, 4).map((member) => <TeamCard key={member.id} member={member} />)}
-      </div><div className="mt-5"><MoreLink href="/team">Meet the team</MoreLink></div></section>}
+      {team.length > 0 && <section>
+        <ExecomHeader level={2} title={gamesEnabled ? kuttanad.team : "Meet our team"} />
+        <ExecomGrid members={team.slice(0, 4)} />
+        <div className="mt-5"><MoreLink href="/team">Meet the team</MoreLink></div>
+      </section>}
       {gamesEnabled && <PlayTeaser />}
       <section><SectionHeading title="Frequently asked questions" /><FaqAccordion items={faq} /></section>
       <JoinCta />

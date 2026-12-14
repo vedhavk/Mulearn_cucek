@@ -10,6 +10,16 @@
 .snake-glide { animation: snake-glide 18s ease-in-out infinite; }
 .boat-oar { transform-box: fill-box; transform-origin: top right; }
 .crew-card:is(:hover, :focus-visible, :focus-within) .crew-duck { animation: duck-swim 1.4s ease-in-out infinite; }
+.race-banner-character { transform-box: fill-box; transform-origin: center bottom; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-journey-reduced="true"]):not([data-journey-hidden="true"])
+  .race-banner-link:is(:hover, :focus-visible) .race-banner-character {
+    animation: race-banner-bob 700ms ease-in-out;
+  }
+}
+@keyframes race-banner-bob {
+  50% { transform: translateY(-3px) rotate(-2deg); }
+}
 .lost-boat { animation: lost-drift 12s ease-in-out infinite alternate; }
 .loading-boat .boat-oar { animation: boat-oar .48s ease-in-out infinite alternate; }
 .loading-boat { animation: loading-bob 1.2s ease-in-out infinite alternate; }
