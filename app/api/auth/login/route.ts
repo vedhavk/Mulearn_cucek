@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { loginSchema } from "@/lib/auth/login";
-import { chapterAuthClient } from "@/lib/auth/chapter-auth";
+import { studentAuthClient } from "@/lib/auth/student-auth";
 import { createSession, sessionCookie, sessionOptions } from "@/lib/auth/session";
 
 const tokenResponse = z.object({ hasError: z.literal(false), response: z.object({ accessToken: z.string().min(1) }) });
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
     const { email, password, provider } = values.data;
     let identity;
     if (provider === "chapter") {
-      const client = chapterAuthClient();
+      const client = await studentAuthClient();
       if (!client) return NextResponse.json({ message: "CUCEK login is temporarily unavailable." }, { status: 503 });
       const { data, error } = await client.auth.signInWithPassword({ email, password });
       if (error?.code === "email_not_confirmed") {

@@ -61,6 +61,7 @@ Configure the dedicated student project:
 2. Enable the Email provider, new user sign-ups and Confirm email. Use the deployed chapter website as the Supabase Auth Site URL. Use a separate student project for local or staging email testing and set its Site URL accordingly.
 3. Set the Confirm sign up email template link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}` and the Reset password email template link to `{{ .SiteURL }}/reset-password#token_hash={{ .TokenHash }}`. Preserve the fragment in the recovery link so the token stays out of page request URLs.
 4. Configure the student project's production SMTP sender. Test registration, email delivery, confirmation and password recovery with a student test email before going live.
+5. Apply `supabase/student-migrations/202612190002_edit_student_profiles.sql` to enable editing on `/profile`. Existing CUCEK sessions created before this change need a fresh sign-in to access the profile. The first save creates a profile for a verified older CUCEK account that has no profile row.
 
 ### Chapter dashboard and event creation
 

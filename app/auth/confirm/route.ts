@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { chapterAuthClient } from "@/lib/auth/chapter-auth";
+import { studentAuthClient } from "@/lib/auth/student-auth";
 import { createSession, sessionCookie, sessionOptions } from "@/lib/auth/session";
 
 export async function GET(request: NextRequest) {
@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
   const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 
   try {
-    const client = chapterAuthClient();
+    const client = await studentAuthClient();
     if (tokenHash && client) {
       const { data, error } = await client.auth.verifyOtp({ token_hash: tokenHash, type: "signup" });
       if (!error && data.session && data.user?.email && data.user.email_confirmed_at) {

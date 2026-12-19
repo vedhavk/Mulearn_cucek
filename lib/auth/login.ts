@@ -14,10 +14,14 @@ export const resetPasswordSchema = z.object({
   password: newPasswordSchema,
 });
 
-export const signUpSchema = loginSchema.extend({
+export const studentProfileSchema = z.object({
   name: z.string().trim().min(1, "Enter your name.").max(120),
   branch: z.string().trim().min(1, "Enter your branch.").max(100),
   semester: z.string({ required_error: "Enter your semester." }).trim()
     .min(1, "Enter your semester.").max(100, "Semester is too long."),
+});
+
+export const signUpSchema = loginSchema.extend({
+  ...studentProfileSchema.shape,
   password: newPasswordSchema,
 });

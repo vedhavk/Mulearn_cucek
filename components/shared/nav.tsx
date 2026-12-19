@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { CircleUserRound, Menu, X } from "lucide-react";
 import { gamesEnabled } from "@/lib/journey/flag";
 import { site } from "@/content/site";
 import { Container, JoinButton, Logo } from "./layout";
@@ -28,12 +28,18 @@ export function Navbar({ signedIn, admin }: { signedIn: boolean; admin: boolean 
   return <header className="chapter-nav border-b border-line" onKeyDown={(event) => {
     if (event.key === "Escape" && open) { setOpen(false); toggle.current?.focus(); }
   }}>
-    <Container className="flex min-h-20 items-center justify-between gap-4">
+    <Container className="flex min-h-20 items-center justify-between gap-2 sm:gap-4">
       {signedIn
         ? <Link href="/home" aria-label={site.name} className={logoClass}><Logo /></Link>
         : <button type="button" aria-label={site.name} className={logoClass} onClick={() => setShowLoginPrompt(true)}><Logo /></button>}
       <nav aria-label="Main navigation" className={"hidden items-center gap-1 " + desktop}>{links}</nav>
-      <div className={"hidden " + joinDesktop}><JoinButton /></div>
+      <div className="flex shrink-0 items-center gap-2">
+        <div className={"hidden " + joinDesktop}><JoinButton /></div>
+        {signedIn && <Link href="/profile" onClick={() => setOpen(false)} aria-label="Profile" aria-current={path === "/profile" ? "page" : undefined}
+          className={"grid size-11 place-items-center rounded-lg border border-line text-brand hover:bg-lavender " + (path === "/profile" ? "bg-lavender" : "")}>
+          <CircleUserRound aria-hidden="true" size={22} />
+        </Link>}
+      </div>
       <button ref={toggle} type="button" className={"grid size-11 place-items-center rounded-lg border border-line " + mobile}
         aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
         {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
