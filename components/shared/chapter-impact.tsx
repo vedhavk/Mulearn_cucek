@@ -17,7 +17,7 @@ function PaddyLines() {
   );
 }
 
-export function ChapterImpact({ metrics }: { metrics: ImpactMetric[] }) {
+export function ChapterImpact({ metrics, hasApiData }: { metrics: ImpactMetric[]; hasApiData: boolean }) {
   const section = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(1);
 
@@ -55,7 +55,7 @@ export function ChapterImpact({ metrics }: { metrics: ImpactMetric[] }) {
       <PaddyLines />
     </div>
     <dl className="impact-metrics">
-      {metrics.map(({ key, value, note }) => {
+      {metrics.map(({ key, value }) => {
         const Icon = icons[key];
         const prefix = key === "rank" ? "#" : "";
         const finalValue = value === null ? "Unavailable" : prefix + format.format(value);
@@ -66,10 +66,13 @@ export function ChapterImpact({ metrics }: { metrics: ImpactMetric[] }) {
               <span className="sr-only">{finalValue}</span>
               <span aria-hidden="true">{value === null ? "—" : prefix + format.format(Math.round(value * progress))}</span>
             </div>
-            <p>{note}</p>
+            {key === "learners" && value !== null && <p>Snapshot</p>}
           </dd>
         </div>;
       })}
     </dl>
+    <p className="mt-4 text-sm text-paper">
+      {hasApiData ? "Updated automatically from μLearn" : "Showing saved campus statistics"}
+    </p>
   </section>;
 }

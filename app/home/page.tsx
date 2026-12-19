@@ -61,7 +61,7 @@ export default async function HomePage() {
           <span className="chapter-offer-icon mb-4 text-ink"><Icon aria-hidden="true" size={21} /></span><h3 className="mb-2 text-lg font-bold">{title}</h3><p className="text-muted">{text}</p>
         </Card>)}
       </div></section>
-      <ChapterImpact metrics={impact} />
+      <ChapterImpact metrics={impact.metrics} hasApiData={impact.hasApiData} />
       <section id="crews">
         <SectionHeading title={gamesEnabled ? kuttanad.crews : "Interest Groups"} />
         <Suspense fallback={<CrewsLoading />}><CampusCrews /></Suspense>

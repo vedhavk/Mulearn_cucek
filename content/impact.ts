@@ -8,7 +8,7 @@ export const impactLabels = {
 } as const;
 
 export type ImpactKey = keyof typeof impactLabels;
-export type ImpactMetric = { key: ImpactKey; value: number | null; note: string };
+export type ImpactMetric = { key: ImpactKey; value: number | null };
 type Snapshot = { value: number; note: string };
 
 // Add verified dashboard totals here when live figures are unavailable.

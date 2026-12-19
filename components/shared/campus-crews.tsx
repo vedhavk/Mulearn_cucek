@@ -1,8 +1,6 @@
-import Image from "next/image";
-import { BookOpen, BrainCircuit, CloudCog, CodeXml, Lightbulb, Network, Radio, ShieldCheck, Smartphone, UsersRound } from "lucide-react";
+import { BookOpen, BrainCircuit, CloudCog, CodeXml, Lightbulb, Network, Paintbrush, Radio, Rocket, ShieldCheck, Smartphone, Telescope, UsersRound } from "lucide-react";
 import { DuckIcon } from "@/components/journey/duck-icon";
 import { EmptyState } from "@/components/shared/layout";
-import { crewSnapshotDate } from "@/content/interest-groups";
 import { getCampusCrews } from "@/lib/data/campus-crews";
 
 const studio = [
@@ -14,6 +12,10 @@ const studio = [
   { domain: /\bdsa\b|data structure|algorithm/, Icon: Network, plumage: "#F8F6EF", prop: "#172D60" },
   { domain: /web|frontend/, Icon: CodeXml, plumage: "#F9D82F", prop: "#34783E" },
   { domain: /\biot\b|robot|internet of things/, Icon: Radio, plumage: "#F8F6EF", prop: "#103C24" },
+  { domain: /design|creative/, Icon: Paintbrush, plumage: "#F9D82F", prop: "#456FF6" },
+  { domain: /space|astronomy/, Icon: Telescope, plumage: "#F8F6EF", prop: "#172D60" },
+  { domain: /data science|analytics/, Icon: Network, plumage: "#F8F6EF", prop: "#34783E" },
+  { domain: /leadership/, Icon: Rocket, plumage: "#F9D82F", prop: "#103C24" },
 ];
 
 function CrewDuck({ name }: { name: string }) {
@@ -37,28 +39,21 @@ export function CrewsLoading() {
 }
 
 export async function CampusCrews() {
-  const { groups, source } = await getCampusCrews();
+  const { groups, hasApiData } = await getCampusCrews();
   if (!groups.length) return <EmptyState title="No active campus crews yet" />;
   return <>
-    {source !== "live" && <p className="mb-4 text-sm text-muted">
-      {source === "error" && "Live updates are temporarily unavailable. "}
-      Campus Dashboard snapshot · {crewSnapshotDate}
-    </p>}
+    {!hasApiData && <p className="mb-4 text-sm text-muted">Live interest group updates are temporarily unavailable.</p>}
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {groups.map(({ name, description, memberCount, icon, lead, mentor }) => <li
-        key={name}
+      {groups.map(({ code, name, description, memberCount }) => <li
+        key={code}
         className="crew-card flex flex-col overflow-hidden rounded-panel border border-kuttanad-forest/20 bg-paper"
       >
         <div className="relative flex min-h-24 items-end justify-center border-b border-kuttanad-forest/20 bg-mu-yellow/30 px-3 pb-2">
           <CrewDuck name={name} />
-          {icon && <Image src={icon} alt="" width={32} height={32} unoptimized className="absolute right-3 top-3 h-8 w-8 rounded-md object-contain" />}
         </div>
         <div className="flex flex-1 flex-col p-5">
           <h3 className="break-words text-lg font-extrabold text-kuttanad-forest">{name}</h3>
           {description && <p className="mt-2 break-words text-sm leading-relaxed text-ink">{description}</p>}
-          {(lead || mentor) && <div className="mt-3 text-sm text-ink">
-            {lead && <p>IG lead · {lead}</p>}{mentor && <p>Mentor · {mentor}</p>}
-          </div>}
           {memberCount !== undefined && <div className="mt-auto pt-4">
             <span className="inline-flex items-center gap-2 rounded-full bg-mu-blue/10 px-3 py-1 text-sm font-semibold text-kuttanad-forest">
               <UsersRound size={15} aria-hidden="true" />
