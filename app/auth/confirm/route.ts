@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
     const client = chapterAuthClient();
     if (tokenHash && client) {
       const { data, error } = await client.auth.verifyOtp({ token_hash: tokenHash, type: "signup" });
-      if (!error && data.session && data.user?.email) {
+      if (!error && data.session && data.user?.email && data.user.email_confirmed_at) {
         const response = new NextResponse(null, { status: 303, headers: { ...headers, Location: "/home" } });
         response.cookies.set(sessionCookie, await createSession({ chapterEmail: data.user.email }), sessionOptions);
         return response;

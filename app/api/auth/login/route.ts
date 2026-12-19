@@ -52,13 +52,13 @@ export async function POST(request: NextRequest) {
     let identity;
     if (provider === "chapter") {
       const client = chapterAuthClient();
-      if (!client) return invalidCredentials();
+      if (!client) return NextResponse.json({ message: "CUCEK login is temporarily unavailable." }, { status: 503 });
       const { data, error } = await client.auth.signInWithPassword({ email, password });
       if (error?.code === "email_not_confirmed") {
         return NextResponse.json({ message: "Confirm your email before logging in." }, { status: 403 });
       }
       if (error && error.code !== "invalid_credentials") throw error;
-      const verifiedEmail = data.user?.email;
+      const verifiedEmail = data.user?.email_confirmed_at ? data.user.email : undefined;
       identity = verifiedEmail && data.session ? { chapterEmail: verifiedEmail } : null;
     } else {
       identity = await authenticateEmail({ email, password });
@@ -68,6 +68,6 @@ export async function POST(request: NextRequest) {
     response.cookies.set(sessionCookie, await createSession(identity), sessionOptions);
     return response;
   } catch {
-    return NextResponse.json({ message: "We couldn't verify your account right now. Try again later or sign up for temporary access." }, { status: 503 });
+    return NextResponse.json({ message: "We couldn't verify your account right now. Please try again later." }, { status: 503 });
   }
 }

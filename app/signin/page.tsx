@@ -12,8 +12,9 @@ export default async function SignInPage() {
 
   return <Container className="py-section">
     <Card className="mx-auto max-w-md p-6 sm:p-8">
-      <SectionHeading level={1} title="Sign up" description="Get temporary access. Your details won’t be saved as an account." />
+      <SectionHeading level={1} title="Sign up" description="Create your CUCEK account. You’ll verify your email before logging in." />
       <StudentSignupForm />
+      <p className="mt-3 text-sm text-muted">Verify your email before logging in.</p>
       <p className="mt-4 text-sm">Already have an account? <Link href="/login" className="font-semibold underline underline-offset-2">Log in</Link></p>
     </Card>
   </Container>;

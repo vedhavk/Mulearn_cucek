@@ -28,7 +28,7 @@ export async function getEditableVenues(ids: string[]) {
 
 export async function getMeetingUrl(id: string) {
   const user = await getSession();
-  if (!user || user.role === "guest") return null;
+  if (!user) return null;
   const store = !useMock && user.role === "admin" && "email" in user ? await serverClient() : eventStore();
   if (!store) return null;
   const { data, error } = await store.from("events").select("meeting_url")

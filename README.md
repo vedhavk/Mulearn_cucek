@@ -1,6 +1,6 @@
 # MuLearn CUCEK
 
-Website for the μLearn chapter at Cochin University College of Engineering Kuttanad. The landing page links to `/login` for existing accounts and `/signin` offers temporary student access. The official [μLearn platform](https://app.mulearn.org) continues to handle tasks, karma and leaderboards. Chapter staff use Google sign-in at `/admin`.
+Website for the μLearn chapter at Cochin University College of Engineering Kuttanad. The landing page links to `/login` for existing accounts and `/signin` registers permanent CUCEK student accounts. The official [μLearn platform](https://app.mulearn.org) continues to handle tasks, karma and leaderboards. Chapter staff use Google sign-in at `/admin`.
 
 ## Run locally
 
@@ -51,9 +51,16 @@ See the official guides for [Google sign-in](https://supabase.com/docs/guides/au
 
 ### Student accounts
 
-Set `CHAPTER_SESSION_SECRET` to a random server-only secret of at least 32 characters. A valid submission at `/signin` opens `/home` with a temporary guest session. Form details are discarded after validation.
+Set `CHAPTER_SESSION_SECRET` through the deployment secret settings using at least 32 random characters. Keep the same value across server instances and redeployments for each environment. The signed chapter cookie lasts eight hours and survives a browser restart until it expires. Sign-out clears the chapter cookie in the current browser. An existing chapter cookie on another device can remain valid until its original expiry after a password reset.
 
-To support login for existing CUCEK accounts, set `CHAPTER_AUTH_SUPABASE_URL` and `CHAPTER_AUTH_SUPABASE_PUBLISHABLE_KEY` to the dedicated student Supabase project's credentials. Previously issued confirmation emails can still use `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}`. Set `MULEARN_API_BASE_URL` to the official API origin to support login with an existing μLearn account.
+Set `CHAPTER_AUTH_SUPABASE_URL` and `CHAPTER_AUTH_SUPABASE_PUBLISHABLE_KEY` to the dedicated student project's URL and publishable key. Keep `NEXT_PUBLIC_SUPABASE_*` pointed at the existing content and staff project. Set `MULEARN_API_BASE_URL` to the official μLearn origin if students should also log in with their μLearn accounts.
+
+Configure the dedicated student project:
+
+1. Apply `supabase/student-migrations/202612190001_student_profiles.sql` to the student project only, before enabling registration. The migration creates the profile on Auth user insertion and grants authenticated students read access to their own profile. Existing Auth users can still log in, and the migration leaves historical accounts without registration metadata untouched.
+2. Enable the Email provider, new user sign-ups and Confirm email. Use the deployed chapter website as the Supabase Auth Site URL. Use a separate student project for local or staging email testing and set its Site URL accordingly.
+3. Set the Confirm sign up email template link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}` and the Reset password email template link to `{{ .SiteURL }}/reset-password#token_hash={{ .TokenHash }}`. Preserve the fragment in the recovery link so the token stays out of page request URLs.
+4. Configure the student project's production SMTP sender. Test registration, email delivery, confirmation and password recovery with a student test email before going live.
 
 ### Chapter dashboard and event creation
 

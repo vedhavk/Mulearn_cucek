@@ -9,7 +9,7 @@ function reply(message: string, status = 200, headers?: HeadersInit) {
 }
 export async function POST(request: NextRequest) {
   const user = await getSession();
-  if (!user || user.role === "guest") return reply("Log in with a verified account to contact the chapter.", 401);
+  if (!user) return reply("Log in with a verified account to contact the chapter.", 401);
 
   const now = Date.now();
   for (const [address, entry] of attempts) if (entry.expires <= now) attempts.delete(address);
