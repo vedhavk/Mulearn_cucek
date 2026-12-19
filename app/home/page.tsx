@@ -19,6 +19,7 @@ import { site } from "@/content/site";
 import { getPastEvents, getUpcomingEvents } from "@/lib/data";
 import { getExecomMembers } from "@/lib/data/execom";
 import { pageMetadata } from "@/lib/seo";
+import { requireSession } from "@/lib/auth/server";
 
 export const revalidate = 60;
 export function generateMetadata() { return pageMetadata("Home", site.description, "/home"); }
@@ -29,6 +30,7 @@ const offers = [
   { title: "Events", text: "Meet peers at chapter sessions, workshops and meetups.", icon: CalendarDays },
 ];
 export default async function HomePage() {
+  await requireSession();
   const [upcoming, past, team, impact] = await Promise.all([getUpcomingEvents(gamesEnabled ? undefined : 3), getPastEvents(1), getExecomMembers(), getChapterImpact()]);
   return <>
     <section className="chapter-hero" aria-labelledby="chapter-title">

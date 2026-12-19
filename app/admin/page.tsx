@@ -1,18 +1,21 @@
 import { AdminWorkspace } from "@/components/admin/workspace";
-import { AdminLogin } from "@/components/admin/login";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth/server";
+import { isAdmin } from "@/lib/auth/session";
 import { Container, SectionHeading } from "@/components/shared/layout";
 import { getAdminWorkspace } from "@/lib/data/admin";
-import { configured } from "@/lib/supabase/config";
 import { pageMetadata } from "@/lib/seo";
 
 export function generateMetadata() {
   return { ...pageMetadata("Chapter admin", "Manage MuLearn CUCEK chapter content.", "/admin"), robots: { index: false, follow: false } };
 }
 export const dynamic = "force-dynamic";
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  const { status } = await searchParams;
-  const workspace = status === "unavailable" ? null : await getAdminWorkspace();
+export default async function AdminPage() {
+  if (!isAdmin(await getSession())) redirect("/admin/login");
+  const workspace = await getAdminWorkspace();
   return <Container className="py-section"><SectionHeading level={1} title="Chapter admin" />
-    {workspace ? <AdminWorkspace {...workspace} /> : <AdminLogin configured={configured} status={status} />}
+    <Link href="/events" className="mb-6 inline-block font-semibold text-brand underline">Manage chapter events</Link>
+    {workspace && <AdminWorkspace {...workspace} />}
   </Container>;
 }

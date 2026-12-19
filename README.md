@@ -1,6 +1,6 @@
 # MuLearn CUCEK
 
-Website for the μLearn chapter at Cochin University College of Engineering Kuttanad. Students use the site to find events and meet the chapter, then onboard at [MuLearn](https://app.mulearn.org). The official platform continues to handle member accounts, tasks, karma and leaderboards. Chapter staff use Google sign-in at `/admin`.
+Website for the μLearn chapter at Cochin University College of Engineering Kuttanad. The landing page links to `/login` for existing accounts and `/signin` offers temporary student access. The official [μLearn platform](https://app.mulearn.org) continues to handle tasks, karma and leaderboards. Chapter staff use Google sign-in at `/admin`.
 
 ## Run locally
 
@@ -48,6 +48,18 @@ Run `npm run lint` and `npm run build` before deploying. Use `npm start` to serv
 4. Open `/admin` and use the Google account added in SQL. The middleware handles the OAuth code at `/admin`. A Google account absent from the admins table is signed out and receives **Not authorised**. Use **Admin members** to grant further access.
 
 See the official guides for [Google sign-in](https://supabase.com/docs/guides/auth/social-sign-in/auth-google), [redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls), and [Supabase SSR](https://supabase.com/docs/guides/auth/server-side/creating-a-client).
+
+### Student accounts
+
+Set `CHAPTER_SESSION_SECRET` to a random server-only secret of at least 32 characters. A valid submission at `/signin` opens `/home` with a temporary guest session. Form details are discarded after validation.
+
+To support login for existing CUCEK accounts, set `CHAPTER_AUTH_SUPABASE_URL` and `CHAPTER_AUTH_SUPABASE_PUBLISHABLE_KEY` to the dedicated student Supabase project's credentials. Previously issued confirmation emails can still use `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}`. Set `MULEARN_API_BASE_URL` to the official API origin to support login with an existing μLearn account.
+
+### Chapter dashboard and event creation
+
+Staff sign in at `/admin/login` with the Google account listed in the content project's `admins` table. The dashboard at `/admin` provides event and team management, plus admin membership management for super admins. Admins can also publish events directly from `/events`. Times are entered in IST.
+
+Apply `supabase/migrations/202612140001_event_venues.sql` after the base schema and set `NEXT_PUBLIC_USE_MOCK=false` for live events. Set the server-only `SUPABASE_SECRET_KEY` from the content project to serve meeting links to verified students. Existing μLearn event admins listed in `CHAPTER_ADMIN_MUIDS` also use this key to publish events. The full staff workspace requires Google staff sign-in.
 
 ### Content operations
 

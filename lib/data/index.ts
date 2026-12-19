@@ -13,25 +13,27 @@ function unwrap<T>(result: { data: unknown; error: { message: string } | null })
   if (result.error) throw new Error(result.error.message);
   return result.data as T;
 }
+const eventColumns = "id,slug,title,description,schedule,speakers,venue,starts_at,ends_at,cover_path,registration_url,is_published";
+
 async function events(past: boolean, limit?: number): Promise<ChapterEvent[]> {
   const now = new Date().toISOString();
   const sortKey = past ? "ends_at" : "starts_at";
   if (useMock) return makeMockEvents().filter((event) => (event.ends_at < now) === past)
     .sort((a, b) => (past ? -1 : 1) * a[sortKey].localeCompare(b[sortKey])).slice(0, limit);
-  let query = client().from("events").select("*").eq("is_published", true);
+  let query = client().from("events").select(eventColumns).eq("is_published", true);
   query = past ? query.lt("ends_at", now) : query.gte("ends_at", now);
   query = query.order(sortKey, { ascending: !past }).order("id");
   if (limit !== undefined) query = query.limit(limit);
   return unwrap<ChapterEvent[]>(await query);
 }
-export const getUpcomingEvents = unstable_cache(async (limit?: number) => events(false, limit), ["upcoming"], { revalidate: 60 });
-export const getPastEvents = unstable_cache(async (limit?: number) => events(true, limit), ["past"], { revalidate: 60 });
+export const getUpcomingEvents = unstable_cache(async (limit?: number) => events(false, limit), ["upcoming"], { revalidate: 60, tags: ["events"] });
+export const getPastEvents = unstable_cache(async (limit?: number) => events(true, limit), ["past"], { revalidate: 60, tags: ["events"] });
 const getPublishedStoryEvents = unstable_cache(async (): Promise<EventDetail[]> => {
   const before = new Date().toISOString();
   const pageSize = 250;
   const collected: EventDetail[] = [];
   for (let offset = 0; ; offset += pageSize) {
-    const entries = unwrap<EventDetail[]>(await client().from("events").select("*,event_photos(*)")
+    const entries = unwrap<EventDetail[]>(await client().from("events").select(`${eventColumns},event_photos(*)`)
       .eq("is_published", true).lt("ends_at", before).order("starts_at", { ascending: false }).order("id")
       .order("sort_order", { referencedTable: "event_photos" }).range(offset, offset + pageSize - 1));
     collected.push(...entries);
@@ -63,9 +65,9 @@ export async function getActivityStories(): Promise<ActivityStory[]> {
 
 export const getEventBySlug = unstable_cache(async (slug: string): Promise<EventDetail | null> => {
   if (useMock) return makeMockEvents().find((event) => event.slug === slug) ?? null;
-  return unwrap<EventDetail | null>(await client().from("events").select("*,event_photos(*)")
+  return unwrap<EventDetail | null>(await client().from("events").select(`${eventColumns},event_photos(*)`)
     .eq("is_published", true).eq("slug", slug).order("sort_order", { referencedTable: "event_photos" }).maybeSingle());
-}, ["event"], { revalidate: 60 });
+}, ["event"], { revalidate: 60, tags: ["events"] });
 export function isUpcoming(event: ChapterEvent) { return Date.parse(event.starts_at) > Date.now(); }
 export function eventDate(value: string) {
   return new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) + " IST";

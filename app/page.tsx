@@ -47,7 +47,9 @@ export default async function WelcomePage() {
     <section className="welcome-enter" aria-labelledby="welcome-enter-heading">
       <DuckIcon className="mx-auto mb-4 w-32" />
       <h2 id="welcome-enter-heading">Our journey continues. Be a part of it.</h2>
-      <Link href="/home" className="welcome-button">Explore μLearn CUCEK <ArrowUpRight size={18} aria-hidden="true" /></Link>
+      <Link href="/login" className="welcome-button">
+        Explore μLearn CUCEK <ArrowUpRight size={18} aria-hidden="true" />
+      </Link>
     </section>
   </article>;
 }

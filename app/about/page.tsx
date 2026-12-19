@@ -3,8 +3,10 @@ import { Course } from "@/components/journey/course";
 import { Container, JoinCta, SectionHeading } from "@/components/shared/layout";
 import { milestones, steps, story } from "@/content/about";
 import { pageMetadata } from "@/lib/seo";
+import { requireSession } from "@/lib/auth/server";
 export function generateMetadata() { return pageMetadata("About", "Learn about MuLearn and its CUCEK chapter.", "/about"); }
-export default function AboutPage() {
+export default async function AboutPage() {
+  await requireSession();
   return <Container className="space-y-section py-section">
     <section><SectionHeading level={1} title="About MuLearn CUCEK" /><div className="max-w-prose space-y-4 text-lg text-muted">{story.map((text) => <p key={text}>{text}</p>)}</div></section>
     <section><SectionHeading title="Chapter milestones" /><ol className="space-y-4 border-l-2 border-brand pl-5">

@@ -4,8 +4,10 @@ import { ContactForm } from "@/components/shared/contact-form";
 import { Container, SectionHeading } from "@/components/shared/layout";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
+import { requireSession } from "@/lib/auth/server";
 export function generateMetadata() { return pageMetadata("Contact", "Get in touch with the MuLearn CUCEK chapter.", "/contact"); }
-export default function ContactPage() {
+export default async function ContactPage() {
+  await requireSession();
   const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(site.address);
   return <Container className="py-section"><SectionHeading title="Contact" level={1} description="Ask us about the chapter, events or getting involved." />
     <div className="grid gap-9 md:grid-cols-[1fr_1.35fr]">

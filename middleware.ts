@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
+import { isAdmin, loginRequiredPath, readSession, sessionCookie } from "@/lib/auth/session";
 import { publishableKey, supabaseUrl } from "@/lib/supabase/config";
 
 export async function middleware(request: NextRequest) {
@@ -10,15 +11,22 @@ export async function middleware(request: NextRequest) {
     return result;
   }
   const url = request.nextUrl.clone();
+  const isAdminRoute = url.pathname === "/admin" || url.pathname.startsWith("/admin/");
+  const session = await readSession(request.cookies.get(sessionCookie)?.value);
+  if (!isAdminRoute && session) return privateResponse(response);
+  if (isAdminRoute && isAdmin(session) && !url.searchParams.has("code")) return privateResponse(response);
+  const denial = () => privateResponse(NextResponse.redirect(new URL(isAdminRoute ? "/admin/login" : loginRequiredPath, url)));
+  if (url.pathname === "/admin/login") return privateResponse(response);
+
   const isLanding = url.pathname === "/admin";
   function landing(status?: string) {
-    url.pathname = "/admin";
+    url.pathname = status ? "/admin/login" : "/admin";
     url.search = status ? "?status=" + status : "";
     const redirect = NextResponse.redirect(url);
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
     return privateResponse(redirect);
   }
-  if (!supabaseUrl || !publishableKey) return isLanding ? privateResponse(response) : landing();
+  if (!supabaseUrl || !publishableKey) return denial();
   const supabase = createServerClient(supabaseUrl, publishableKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
@@ -40,7 +48,7 @@ export async function middleware(request: NextRequest) {
   const { data: auth } = await supabase.auth.getClaims();
   const claims = auth?.claims;
   const email = typeof claims?.email === "string" ? claims.email.toLowerCase() : null;
-  if (!email) return isLanding && !code ? privateResponse(response) : landing(code ? "signin-error" : undefined);
+  if (!email) return code ? landing("signin-error") : denial();
   const { data, error } = await supabase.from("admins").select("email").eq("email", email).maybeSingle();
   if (error) return landingOnError();
   if (!data) {
@@ -50,7 +58,9 @@ export async function middleware(request: NextRequest) {
   return code ? landing() : privateResponse(response);
 
   function landingOnError() {
-    return isLanding && url.searchParams.get("status") === "unavailable" ? privateResponse(response) : landing("unavailable");
+    return landing("unavailable");
   }
 }
-export const config = { matcher: ["/admin/:path*"] };
+export const config = {
+  matcher: ["/admin/:path*", "/home/:path*", "/about/:path*", "/events/:path*", "/team/:path*", "/contact/:path*", "/play/:path*"],
+};

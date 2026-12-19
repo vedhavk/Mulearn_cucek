@@ -3,13 +3,14 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
+import { toast, Toaster } from "sonner";
 import { buttonVariants } from "@/components/ui/button";
 import { eventFormSchema, type EventFields } from "@/lib/events";
 
 export function EventEditor({ event }: { event?: EventFields & { id: string } }) {
   const [open, setOpen] = useState(false);
   return <>
+    <Toaster richColors position="bottom-center" />
     <button type="button" className={buttonVariants({ variant: event ? "secondary" : "primary" })}
       aria-label={event ? "Edit " + event.title : undefined} onClick={() => setOpen(true)}>
       {event ? "Edit" : "Create Event"}
@@ -74,19 +75,19 @@ function EventDialog({ event, onClose }: { event?: EventFields & { id: string };
           {errorText(name)}
         </div>)}
         <div>
-          <label className="mb-1 block font-semibold" htmlFor={field("venueType").id}>Venue Type</label>
-          <select {...field("venueType")} {...venueControl} onChange={(event) => {
+          <label className="mb-1 block font-semibold" htmlFor={field("venueType").id}>Event mode</label>
+          <select defaultValue={event?.venueType ?? ""} {...field("venueType")} {...venueControl} onChange={(event) => {
             void venueControl.onChange(event);
             resetField("location", { defaultValue: "" });
           }}>
-            <option value="" disabled hidden>Choose a venue type</option>
+            <option value="" disabled hidden>Choose an event mode</option>
             <option value="online">Online</option>
             <option value="offline">Offline</option>
           </select>
           {errorText("venueType")}
         </div>
         {venueType && <div>
-          <label className="mb-1 block font-semibold" htmlFor={field("location").id}>{venueType === "online" ? "Meeting link" : "Place"}</label>
+          <label className="mb-1 block font-semibold" htmlFor={field("location").id}>{venueType === "online" ? "Meeting link" : "Venue"}</label>
           <input type={venueType === "online" ? "url" : "text"} {...field("location")} {...register("location")} />
           {errorText("location")}
         </div>}

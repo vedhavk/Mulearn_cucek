@@ -6,6 +6,7 @@ import { getSession } from "@/lib/auth/server";
 import { isAdmin } from "@/lib/auth/session";
 import { eventFormSchema } from "@/lib/events";
 import { supabaseUrl, useMock } from "@/lib/supabase/config";
+import { serverClient } from "@/lib/supabase/server";
 import { webUrl } from "@/lib/utils";
 
 type EventVenue = { id: string; venue_type: "online" | "offline" | null; meeting_url: string | null };
@@ -26,8 +27,10 @@ export async function getEditableVenues(ids: string[]) {
 }
 
 export async function getMeetingUrl(id: string) {
-  const store = eventStore();
-  if (!await getSession() || !store) return null;
+  const user = await getSession();
+  if (!user || user.role === "guest") return null;
+  const store = !useMock && user.role === "admin" && "email" in user ? await serverClient() : eventStore();
+  if (!store) return null;
   const { data, error } = await store.from("events").select("meeting_url")
     .eq("id", id).eq("is_published", true).eq("venue_type", "online").maybeSingle();
   if (error) throw new Error(error.message);
@@ -36,14 +39,15 @@ export async function getMeetingUrl(id: string) {
 
 export async function saveChapterEvent(request: NextRequest, id?: string) {
   const reply = (message: string, status: number) => NextResponse.json({ message }, { status });
-  if (!isAdmin(await getSession())) return reply("Only admins can manage events.", 403);
+  const user = await getSession();
+  if (!user || !isAdmin(user)) return reply("Only admins can manage events.", 403);
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
     return reply("Send the event as JSON.", 415);
   }
   if (id !== undefined && !z.string().uuid().safeParse(id).success) return reply("Event not found.", 404);
   const parsed = eventFormSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return reply("Check the event fields and try again.", 400);
-  const store = eventStore();
+  const store = !useMock && "email" in user ? await serverClient() : eventStore();
   if (!store) return reply("Event saving is not configured.", 503);
 
   const { title, date, time, venueType, location } = parsed.data;

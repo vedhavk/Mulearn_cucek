@@ -2,6 +2,7 @@ import { ExecomGrid, ExecomHeader } from "@/components/shared/execom";
 import { Container } from "@/components/shared/layout";
 import { getExecomMembers, type ExecomMember } from "@/lib/data/execom";
 import { pageMetadata } from "@/lib/seo";
+import { requireSession } from "@/lib/auth/server";
 
 export const revalidate = 60;
 export function generateMetadata() {
@@ -9,6 +10,7 @@ export function generateMetadata() {
 }
 
 export default async function TeamPage() {
+  await requireSession();
   const members = await getExecomMembers();
   const groups = new Map<string, ExecomMember[]>();
   for (const member of members) {

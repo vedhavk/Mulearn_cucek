@@ -1,14 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { loginSchema } from "@/lib/auth/login";
-import { createSession, demoLoginEnabled, sessionCookie, sessionOptions } from "@/lib/auth/session";
+import { chapterAuthClient } from "@/lib/auth/chapter-auth";
+import { createSession, sessionCookie, sessionOptions } from "@/lib/auth/session";
 
 const tokenResponse = z.object({ hasError: z.literal(false), response: z.object({ accessToken: z.string().min(1) }) });
 const profileResponse = z.object({ hasError: z.literal(false), response: z.object({ muid: z.string().min(1).max(128) }) });
+const requestSchema = loginSchema.extend({ provider: z.enum(["chapter", "mulearn"]).default("mulearn") });
 
 async function authenticateEmail({ email, password }: z.infer<typeof loginSchema>) {
   const configuredOrigin = process.env.MULEARN_API_BASE_URL;
-  if (!configuredOrigin) throw new Error("MuLearn API origin is not configured.");
+  if (!configuredOrigin) return null;
   const origin = new URL(configuredOrigin);
   const local = process.env.NODE_ENV !== "production" && ["localhost", "127.0.0.1"].includes(origin.hostname);
   if (origin.protocol !== "https:" && !(local && origin.protocol === "http:")) throw new Error("MuLearn API requires HTTPS.");
@@ -34,20 +36,38 @@ async function authenticateEmail({ email, password }: z.infer<typeof loginSchema
 }
 
 export async function POST(request: NextRequest) {
+  function invalidCredentials() {
+    return NextResponse.json({ message: "We couldn't verify those login details. Check your email and password, or sign up." }, { status: 401 });
+  }
+
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
     return NextResponse.json({ message: "Send the form as JSON." }, { status: 415 });
   }
-  const values = loginSchema.safeParse(await request.json().catch(() => null));
+  const values = requestSchema.safeParse(await request.json().catch(() => null));
   if (!values.success) {
     return NextResponse.json({ message: values.error.issues[0]?.message ?? "Enter a valid email and password." }, { status: 400 });
   }
   try {
-    const identity = demoLoginEnabled ? { demoEmail: values.data.email } : await authenticateEmail(values.data);
-    if (!identity) return NextResponse.json({ message: "Incorrect email or password." }, { status: 401 });
+    const { email, password, provider } = values.data;
+    let identity;
+    if (provider === "chapter") {
+      const client = chapterAuthClient();
+      if (!client) return invalidCredentials();
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
+      if (error?.code === "email_not_confirmed") {
+        return NextResponse.json({ message: "Confirm your email before logging in." }, { status: 403 });
+      }
+      if (error && error.code !== "invalid_credentials") throw error;
+      const verifiedEmail = data.user?.email;
+      identity = verifiedEmail && data.session ? { chapterEmail: verifiedEmail } : null;
+    } else {
+      identity = await authenticateEmail({ email, password });
+    }
+    if (!identity) return invalidCredentials();
     const response = NextResponse.json({ ok: true }, { headers: { "Cache-Control": "private, no-store" } });
     response.cookies.set(sessionCookie, await createSession(identity), sessionOptions);
     return response;
   } catch {
-    return NextResponse.json({ message: "Sign-in is unavailable right now. Please try again later." }, { status: 503 });
+    return NextResponse.json({ message: "We couldn't verify your account right now. Try again later or sign up for temporary access." }, { status: 503 });
   }
 }
