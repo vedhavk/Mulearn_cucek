@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSession } from "@/lib/auth/server";
 import { contactSchema } from "@/lib/contact";
 
 const windowMs = 10 * 60 * 1000;
@@ -7,6 +8,9 @@ function reply(message: string, status = 200, headers?: HeadersInit) {
   return NextResponse.json({ message }, { status, headers });
 }
 export async function POST(request: NextRequest) {
+  const user = await getSession();
+  if (!user || user.role === "guest") return reply("Log in with a verified account to contact the chapter.", 401);
+
   const now = Date.now();
   for (const [address, entry] of attempts) if (entry.expires <= now) attempts.delete(address);
   const ip = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() || "local";

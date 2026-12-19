@@ -2,7 +2,9 @@ import { serverClient } from "@/lib/supabase/server";
 import { configured } from "@/lib/supabase/config";
 import type { Admin, ChapterEvent, EventPhoto, TeamMember } from "./types";
 
-export async function getAdminWorkspace() {
+import { cache } from "react";
+
+export const getStaffAdmin = cache(async () => {
   if (!configured) return null;
   const supabase = await serverClient();
   const { data: auth } = await supabase.auth.getClaims();
@@ -10,8 +12,13 @@ export async function getAdminWorkspace() {
   if (typeof claims?.email !== "string") return null;
   const record = await supabase.from("admins").select("*").eq("email", claims.email.toLowerCase()).maybeSingle<Admin>();
   if (record.error) throw new Error(record.error.message);
-  if (!record.data) return null;
-  const admin = record.data;
+  return record.data;
+});
+
+export async function getAdminWorkspace() {
+  const admin = await getStaffAdmin();
+  if (!admin) return null;
+  const supabase = await serverClient();
   const [events, photos, members, admins] = await Promise.all([
     supabase.from("events").select("*").order("starts_at", { ascending: false }).returns<ChapterEvent[]>(),
     supabase.from("event_photos").select("*").order("sort_order").order("id").returns<EventPhoto[]>(),

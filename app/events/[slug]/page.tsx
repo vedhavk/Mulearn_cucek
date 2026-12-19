@@ -8,23 +8,27 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { eventDate, getEventBySlug, isUpcoming } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
+import { requireSession } from "@/lib/auth/server";
 import { mediaUrl } from "@/lib/supabase/config";
+import { getMeetingUrl } from "@/lib/data/event-admin";
 import { webUrl } from "@/lib/utils";
 import { site, siteUrl } from "@/content/site";
 
 export const revalidate = 60;
-export function generateStaticParams() { return []; }
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props) {
+  await requireSession();
   const event = await getEventBySlug((await params).slug);
   if (!event) notFound();
   return pageMetadata(event.title, event.description, "/events/" + event.slug, mediaUrl(event.cover_path) ?? undefined);
 }
 export default async function EventDetailPage({ params }: Props) {
+  await requireSession();
   const event = await getEventBySlug((await params).slug);
   if (!event) notFound();
   const ended = Date.parse(event.ends_at) < Date.now();
   const registration = isUpcoming(event) ? webUrl(event.registration_url) : null;
+  const meetingUrl = !ended ? await getMeetingUrl(event.id) : null;
   const cover = mediaUrl(event.cover_path);
   const photos = event.event_photos.flatMap((photo) => {
     const src = mediaUrl(photo.path);
@@ -45,6 +49,7 @@ export default async function EventDetailPage({ params }: Props) {
       <p className="font-semibold text-brand"><time dateTime={event.starts_at}>{eventDate(event.starts_at)}</time> – <time dateTime={event.ends_at}>{eventDate(event.ends_at)}</time></p>
       <p className="mt-2 flex items-center gap-2 text-muted"><MapPin aria-hidden="true" size={17} className="shrink-0" />{event.venue}</p>
       {ended && <p className="mt-3 font-bold">This event has ended</p>}
+      {meetingUrl && <a href={meetingUrl} target="_blank" rel="noopener noreferrer" className={buttonVariants({ className: "mt-4" })}>Join online meeting</a>}
       {registration && <a href={registration} target="_blank" rel="noopener" className={buttonVariants({ className: "mt-4" })}>Register <ArrowUpRight aria-hidden="true" size={16} /></a>}
     </div>
     <EventCover event={event} priority />
